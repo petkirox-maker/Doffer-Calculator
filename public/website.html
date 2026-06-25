@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doffer Formula Desk | Textile Office Calculator</title>
+  <style>
+    :root {
+      --paper: #fffdf8;
+      --bg: #f5f2ec;
+      --ink: #020617;
+      --slate: #1e293b;
+      --amber: #fcd34d;
+      --amber-text: #fde68a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 32px 20px;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background: linear-gradient(115deg, rgba(15,23,42,0.96) 0%, rgba(30,41,59,0.92) 42%, rgba(245,242,236,0.98) 42.2%, rgba(245,242,236,1) 100%);
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 50%; height: 100%;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 70% 24%, rgba(180,134,75,0.22), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,0.44), transparent);
+    }
+
+    .layout {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.86fr 1.14fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .intro { color: #fff; animation: fadeIn 650ms ease-out both; }
+    .eyebrow {
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.34em; color: #fde68a;
+    }
+    .intro h1 {
+      margin-top: 24px; max-width: 560px;
+      font-size: clamp(42px, 6vw, 72px);
+      font-weight: 600; letter-spacing: -0.05em; line-height: 1.02;
+    }
+    .intro p {
+      margin-top: 24px; max-width: 480px;
+      font-size: 18px; line-height: 1.6; color: #e2e8f0;
+    }
+    .rule { margin-top: 36px; height: 1px; width: 190px;
+      background: linear-gradient(to right, var(--amber), transparent); }
+    .base {
+      margin-top: 20px; max-width: 440px;
+      font-size: 13px; line-height: 1.55; color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1px solid rgba(168,162,158,0.7);
+      border-radius: 32px;
+      padding: 32px;
+      box-shadow: 0 30px 60px -20px rgba(2,6,23,0.4);
+      animation: riseIn 700ms 120ms ease-out both;
+    }
+    @media (max-width: 520px) { .card { padding: 20px; } }
+
+    .step-head {
+      display: flex; justify-content: space-between;
+      gap: 16px; align-items: flex-end; flex-wrap: wrap;
+    }
+    .step-label {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.28em; color: #64748b;
+    }
+    .card h2 { margin-top: 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+    .clear-btn {
+      background: none; border: none; cursor: pointer;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ink);
+      transition: color 0.2s;
+    }
+    .clear-btn:hover { color: #b45309; }
+
+    .section-top { border-bottom: 1px solid #e7e5e4; padding-bottom: 24px; }
+
+    .options {
+      margin-top: 20px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    @media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+
+    .option {
+      cursor: pointer;
+      border: 1px solid #e7e5e4;
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px;
+      font-size: 14px; font-weight: 600; color: #334155;
+      transition: all 0.2s ease;
+    }
+    .option:hover { border-color: #f59e0b; background: rgba(255,251,235,0.6); }
+    .option .dot {
+      width: 12px; height: 12px; border-radius: 999px;
+      border: 1px solid #cbd5e1; flex-shrink: 0;
+    }
+    .option.selected {
+      border-color: var(--ink); background: var(--ink); color: #fff;
+      box-shadow: 0 12px 24px -12px rgba(2,6,23,0.5);
+    }
+    .option.selected .dot { border-color: var(--amber); background: var(--amber); }
+    .option input { position: absolute; opacity: 0; pointer-events: none; }
+
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr 0.9fr; gap: 32px; padding-top: 24px;
+    }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .inputs h3 { margin-top: 8px; font-size: 20px; font-weight: 600; }
+    .field { display: block; margin-top: 16px; animation: fieldIn 360ms ease-out both; }
+    .field-top {
+      display: flex; justify-content: space-between; gap: 12px;
+      font-size: 14px; font-weight: 600; color: #1f2937;
+    }
+    .field-top .unit { font-weight: 400; color: #64748b; }
+    .field input {
+      margin-top: 8px; width: 100%;
+      border: 1px solid #d6d3d1; background: #fff; border-radius: 12px;
+      padding: 12px 16px; font-size: 16px; font-weight: 500; color: var(--ink);
+      outline: none; transition: all 0.2s;
+    }
+    .field input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(253,230,138,0.7); }
+    .helper { margin-top: 4px; display: block; font-size: 12px; color: #64748b; }
+
+    .result-panel {
+      background: var(--ink); color: #fff;
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 20px 40px -18px rgba(2,6,23,0.5);
+    }
+    .result-panel .eyebrow2 {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.28em; color: var(--amber-text);
+    }
+    .result-panel h3 { margin-top: 12px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+    .formula-box {
+      margin-top: 20px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05); border-radius: 12px;
+      padding: 16px; font-family: ui-monospace, "Courier New", monospace;
+      font-size: 14px; line-height: 1.5; color: #f1f5f9;
+    }
+    .full-formula { margin-top: 16px; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
+    .result-divider { margin-top: 28px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; }
+    .result-label { font-size: 14px; font-weight: 600; color: #cbd5e1; }
+    .result-box { margin-top: 8px; min-height: 80px; }
+    .result-value { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; color: var(--amber-text); animation: resultPop 420ms ease-out both; }
+    .result-unit { margin-top: 4px; font-size: 14px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.18em; color: #cbd5e1; }
+    .result-msg { margin-top: 16px; font-size: 12px; line-height: 1.5; color: #94a3b8; }
+    .placeholder-msg { font-size: 16px; line-height: 1.6; color: #cbd5e1; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(24px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes fieldIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes resultPop { 0% { opacity: 0; transform: translateY(8px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="layout">
+      <div class="intro">
+        <p class="eyebrow">Textile Office Calculator</p>
+        <h1>Doffer Formula Desk</h1>
+        <p>Choose the unknown value, enter the given numerical values, and the app rearranges the formula before calculating the answer.</p>
+        <div class="rule"></div>
+        <p class="base">Base formula: Doffer RPM = (Delivery Speed × 39.37) / (π × Doffer Diameter × Tension Draft)</p>
+      </div>
+
+      <div class="card">
+        <div class="section-top">
+          <div class="step-head">
+            <div>
+              <p class="step-label">Step 1</p>
+              <h2>Which value do you want to find?</h2>
+            </div>
+            <button type="button" class="clear-btn" id="clearBtn">Clear inputs</button>
+          </div>
+          <div class="options" id="options"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="inputs">
+            <p class="step-label">Step 2</p>
+            <h3>Enter the given values</h3>
+            <div id="fields"></div>
+          </div>
+
+          <aside class="result-panel">
+            <p class="eyebrow2">Auto arranged</p>
+            <h3 id="targetTitle"></h3>
+            <div class="formula-box" id="rearranged"></div>
+            <p class="full-formula" id="fullFormula"></p>
+            <div class="result-divider">
+              <p class="result-label">Result</p>
+              <div class="result-box" id="resultBox"></div>
+              <p class="result-msg" id="resultMsg"></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const fields = {
+      rpm: { label: "Doffer RPM", unit: "rpm", helper: "Rotations per minute of the doffer" },
+      speed: { label: "Delivery Speed", unit: "m/min", helper: "Material delivery speed in meters per minute" },
+      diameter: { label: "Doffer Diameter", unit: "inches", helper: "Diameter of the doffer in inches" },
+      draft: { label: "Tension Draft", unit: "ratio", helper: "Draft factor used in the process" },
+    };
+
+    const targets = [
+      { key: "rpm", title: "Find Doffer RPM", resultUnit: "rpm", question: "I want to calculate Doffer RPM",
+        formula: "Doffer RPM = (Delivery Speed × 39.37) / (π × Doffer Diameter × Tension Draft)",
+        rearranged: "RPM = (Speed × 39.37) / (π × Diameter × Draft)", required: ["speed", "diameter", "draft"] },
+      { key: "speed", title: "Find Delivery Speed", resultUnit: "m/min", question: "I want to calculate Delivery Speed",
+        formula: "Delivery Speed = (Doffer RPM × π × Doffer Diameter × Tension Draft) / 39.37",
+        rearranged: "Speed = (RPM × π × Diameter × Draft) / 39.37", required: ["rpm", "diameter", "draft"] },
+      { key: "diameter", title: "Find Doffer Diameter", resultUnit: "inches", question: "I want to calculate Doffer Diameter",
+        formula: "Doffer Diameter = (Delivery Speed × 39.37) / (π × Doffer RPM × Tension Draft)",
+        rearranged: "Diameter = (Speed × 39.37) / (π × RPM × Draft)", required: ["speed", "rpm", "draft"] },
+      { key: "draft", title: "Find Tension Draft", resultUnit: "ratio", question: "I want to calculate Tension Draft",
+        formula: "Tension Draft = (Delivery Speed × 39.37) / (π × Doffer Diameter × Doffer RPM)",
+        rearranged: "Draft = (Speed × 39.37) / (π × Diameter × RPM)", required: ["speed", "diameter", "rpm"] },
+    ];
+
+    let currentTarget = "rpm";
+    let values = { rpm: "", speed: "", diameter: "", draft: "" };
+
+    const optionsEl = document.getElementById("options");
+    const fieldsEl = document.getElementById("fields");
+
+    function activeTarget() { return targets.find(t => t.key === currentTarget); }
+
+    function formatNumber(v) {
+      return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 4,
+        minimumFractionDigits: v < 10 ? 2 : 0,
+      }).format(v);
+    }
+
+    function renderOptions() {
+      optionsEl.innerHTML = "";
+      targets.forEach(t => {
+        const label = document.createElement("label");
+        label.className = "option" + (t.key === currentTarget ? " selected" : "");
+        label.innerHTML = `<input type="radio" name="target" value="${t.key}" ${t.key === currentTarget ? "checked" : ""}/>
+          <span>${t.question}</span><span class="dot"></span>`;
+        label.querySelector("input").addEventListener("change", () => {
+          currentTarget = t.key;
+          values = { rpm: "", speed: "", diameter: "", draft: "" };
+          render();
+        });
+        optionsEl.appendChild(label);
+      });
+    }
+
+    function renderFields() {
+      fieldsEl.innerHTML = "";
+      activeTarget().required.forEach((key, i) => {
+        const f = fields[key];
+        const wrap = document.createElement("label");
+        wrap.className = "field";
+        wrap.style.animationDelay = (i * 70) + "ms";
+        wrap.innerHTML = `
+          <span class="field-top">${f.label}<span class="unit">${f.unit}</span></span>
+          <input type="number" min="0" step="any" inputmode="decimal" placeholder="Enter ${f.label.toLowerCase()}" value="${values[key]}" />
+          <span class="helper">${f.helper}</span>`;
+        wrap.querySelector("input").addEventListener("input", (e) => {
+          values[key] = e.target.value;
+          renderResult();
+        });
+        fieldsEl.appendChild(wrap);
+      });
+    }
+
+    function compute() {
+      const t = activeTarget();
+      const req = t.required;
+      const empty = req.some(k => values[k].trim() === "");
+      if (empty) return { result: null, message: "Enter the given values to calculate the answer." };
+      const nums = {};
+      for (const k of req) {
+        const n = Number(values[k]);
+        if (!isFinite(n) || n <= 0) return { result: null, message: "All given values must be positive numbers." };
+        nums[k] = n;
+      }
+      const rpm = Number(values.rpm), speed = Number(values.speed),
+            diameter = Number(values.diameter), draft = Number(values.draft);
+      const map = {
+        rpm: (speed * 39.37) / (Math.PI * diameter * draft),
+        speed: (rpm * Math.PI * diameter * draft) / 39.37,
+        diameter: (speed * 39.37) / (Math.PI * rpm * draft),
+        draft: (speed * 39.37) / (Math.PI * diameter * rpm),
+      };
+      return { result: map[currentTarget], message: "Calculated from the automatically rearranged formula." };
+    }
+
+    function renderResult() {
+      const t = activeTarget();
+      document.getElementById("targetTitle").textContent = t.title;
+      document.getElementById("rearranged").textContent = t.rearranged;
+      document.getElementById("fullFormula").textContent = t.formula;
+      const calc = compute();
+      const box = document.getElementById("resultBox");
+      if (calc.result === null) {
+        box.innerHTML = `<p class="placeholder-msg">${calc.message}</p>`;
+      } else {
+        box.innerHTML = `<p class="result-value">${formatNumber(calc.result)}</p><p class="result-unit">${t.resultUnit}</p>`;
+      }
+      document.getElementById("resultMsg").textContent = calc.message;
+    }
+
+    function render() {
+      renderOptions();
+      renderFields();
+      renderResult();
+    }
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      values = { rpm: "", speed: "", diameter: "", draft: "" };
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
